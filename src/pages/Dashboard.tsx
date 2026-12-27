@@ -52,7 +52,6 @@ const Dashboard: React.FC = () => {
 
       // Fetch role-specific data
       if (user?.role === "admin") {
-        // Admin: Fetch all users with pagination
         const usersResponse = await authService.getAllUsers({
           page: currentPage,
           limit: itemsPerPage,
@@ -63,29 +62,25 @@ const Dashboard: React.FC = () => {
           setRecentActivity(usersResponse.data.users);
           setTotalPages(usersResponse.data.pagination?.totalPages || 1);
           setTotalUsers(usersResponse.data.pagination?.total || 0);
-        }
 
-        const firstAffiliate = usersResponse.data.users.find(
-          (u: any) => u.role === "affiliate",
-        );
+          // Find first affiliate on this page (guard against missing data)
+          const firstAffiliate = usersResponse.data.users?.find(
+            (u: any) => u.role === "affiliate",
+          );
 
-        if (firstAffiliate) {
-          try {
-            const affiliateDetails = await authService.getAffiliateDetails(
-              firstAffiliate.id,
-            );
-            if (affiliateDetails.success) {
-              setAffiliateData(affiliateDetails.data);
+          if (firstAffiliate) {
+            try {
+              const affiliateDetails = await authService.getAffiliateDetails(
+                firstAffiliate.id,
+              );
+              if (affiliateDetails.success) {
+                setAffiliateData(affiliateDetails.data);
+              }
+            } catch (err) {
+              console.warn("No affiliate details available yet");
+              setAffiliateData(null);
             }
-          } catch (err) {
-            console.warn("No affiliate details available yet");
-            setAffiliateData(null);
           }
-        }
-        // Fetch affiliate details for stats
-        const affiliateDetails = await authService.getAffiliateDetails(user.id);
-        if (affiliateDetails.success) {
-          setAffiliateData(affiliateDetails.data);
         }
       } else if (user?.role === "affiliate") {
         // Affiliate: Fetch affiliate-specific data
