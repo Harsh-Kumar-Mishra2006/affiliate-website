@@ -65,6 +65,23 @@ const Dashboard: React.FC = () => {
           setTotalUsers(usersResponse.data.pagination?.total || 0);
         }
 
+        const firstAffiliate = usersResponse.data.users.find(
+          (u: any) => u.role === "affiliate",
+        );
+
+        if (firstAffiliate) {
+          try {
+            const affiliateDetails = await authService.getAffiliateDetails(
+              firstAffiliate.id,
+            );
+            if (affiliateDetails.success) {
+              setAffiliateData(affiliateDetails.data);
+            }
+          } catch (err) {
+            console.warn("No affiliate details available yet");
+            setAffiliateData(null);
+          }
+        }
         // Fetch affiliate details for stats
         const affiliateDetails = await authService.getAffiliateDetails(user.id);
         if (affiliateDetails.success) {
