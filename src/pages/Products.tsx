@@ -16,7 +16,7 @@ import {
 } from "@heroicons/react/24/outline";
 
 const Products: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -438,16 +438,26 @@ const Products: React.FC = () => {
                   )}
 
                   {/* Affiliate Button */}
-                  {isAuthenticated && (
-                    <Link
-                      to="/purchase/details"
-                      state={{ product: product }}
-                      className="mt-3 w-full inline-flex justify-center items-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors"
-                    >
-                      <ShoppingBagIcon className="h-4 w-4 mr-2" />
-                      Buy Now
-                    </Link>
-                  )}
+                  {isAuthenticated &&
+                    (user?.role === "user" ? (
+                      <Link
+                        to="/purchase/details"
+                        state={{ product: product }}
+                        className="mt-3 w-full inline-flex justify-center items-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors"
+                      >
+                        <ShoppingBagIcon className="h-4 w-4 mr-2" />
+                        Buy Now
+                      </Link>
+                    ) : (
+                      <button
+                        disabled
+                        title="Only customers can purchase products"
+                        className="mt-3 w-full inline-flex justify-center items-center px-4 py-2 bg-gray-200 text-gray-500 text-sm font-medium rounded-lg cursor-not-allowed"
+                      >
+                        <ShoppingBagIcon className="h-4 w-4 mr-2" />
+                        Buy Now
+                      </button>
+                    ))}
                 </div>
               </div>
             ))}
